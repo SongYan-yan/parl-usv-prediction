@@ -12,23 +12,6 @@ This repository provides the implementation of **PARL** (Physics-Anchored Residu
 
 ---
 
-## Key Idea: Why Velocity-Level Residuals?
-
-A central design choice of PARL is to learn **velocity-level residuals** rather than position- or acceleration-level corrections.
-
-- **Position-level errors accumulate directly.** Small prediction mistakes at early steps are integrated into future positions, leading to rapid drift over long horizons.
-- **Acceleration-level residuals are typically noisy** and require double integration to recover positions, which exacerbates error accumulation and reduces numerical stability.
-- **Velocity-level errors propagate more smoothly** through kinematic integration. Correcting velocities allows the physical model to remain anchored to meaningful dynamics while still compensating for unmodeled effects.
-
-Therefore, PARL decomposes the velocity update as:
-
-\[
-\hat{\nu}_{t+k} = \Phi_{\text{phy}}(\hat{\nu}_{t+k-1}, \tau_{t+k}) + \delta\nu_{t+k}(\mathcal{H}_t, \mathcal{U}_t)
-\]
-
-where \(\Phi_{\text{phy}}\) is the nominal Fossen 3-DOF propagation and \(\delta\nu\) is the learned residual conditioned on historical states and future control inputs.
-
----
 
 ## Method: Physics + Deep Learning
 
@@ -53,19 +36,6 @@ The network is trained with an **open-loop supervision** strategy: residuals are
 
 ---
 
-## Experimental Highlights
-
-Experiments are conducted on a real underactuated catamaran USV (0.8 m length, 9.25 kg, twin thrusters 0.38 m apart) with RTK-GPS, IMU, and PX4 autopilot logs at 10 Hz.
-
-Key results include:
-
-- **31.3% reduction in position MAE** at a 240-step horizon compared with a Transformer baseline.
-- **Markedly slower error accumulation** than purely data-driven methods.
-- Improved performance in **low-data training** and **cross-environment evaluation**.
-- Demonstrated viability for **MPC-based moving-horizon control**.
-
----
-
 ## Repository Structure (Planned)
 
 ```text
@@ -80,33 +50,6 @@ parl-usv/
 
 ---
 
-## Future Work
-
-Several directions remain open for further investigation:
-
-- **Online adaptation** of residual models to changing environmental conditions (wind, waves, currents).
-- **Extension to higher-fidelity models** (e.g., 6-DOF or additional disturbance states) while preserving real-time feasibility.
-- **Uncertainty-aware residual prediction** for safety-critical MPC and collision avoidance.
-- **Multi-USV cooperative prediction** and distributed control scenarios.
-- **Improved parameter identification** and automatic calibration of the nominal Fossen model from limited field data.
-- **Integration with learning-based MPC** and reinforcement learning for closed-loop underactuated control.
-
----
-
-## Citation
-
-If you find this work useful, please cite:
-
-```bibtex
-@article{author2025parl,
-  title   = {Control-Conditioned Physics-Anchored Residual Learning for Long-Horizon Prediction of Underactuated USVs},
-  author  = {Author, Albert and Researcher, Bernard D.},
-  journal = {IEEE Transactions on ...},
-  year    = {2025}
-}
-```
-
----
 
 ## License
 
